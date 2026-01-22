@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    container_name: grade_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: gradevault_db
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - school_net
+
+  web:
+    build: .
+    container_name: grade_web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    networks:
+      - school_net
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: rootpassword
+      DB_NAME: gradevault_db
+
+networks:
+  school_net:
+    driver: bridge

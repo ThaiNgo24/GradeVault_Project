@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+
+<div
+  class="container d-flex justify-content-center align-items-center"
+  style="min-height: 80vh"
+>
+  <div class="card shadow-lg border-0" style="width: 400px">
+    <div class="card-body p-5">
+      <h3 class="text-center fw-bold mb-4 text-primary">System Login</h3>
+
+      <% if(error) { %>
+      <div class="alert alert-danger py-2 text-center small"><%= error %></div>
+      <% } %>
+
+      <form action="/auth/login" method="POST">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-secondary"
+            >Username</label
+          >
+          <input type="text" name="username" class="form-control" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-bold text-secondary"
+            >Password</label
+          >
+          <input
+            type="password"
+            name="password"
+            class="form-control"
+            required
+          />
+        </div>
+        <button class="btn btn-primary w-100 py-2">Sign In</button>
+      </form>
+    </div>
+    <div class="card-footer bg-light text-center py-3">
+      <small class="text-muted">Restricted Access</small>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

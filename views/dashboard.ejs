@@ -1,0 +1,222 @@
+<%- include('partials/header') %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold m-0 text-dark">
+      <% if (user.role === 'admin') { %> Academic Records Management <% } else {
+      %> My Grade Record <% } %>
+    </h4>
+
+    <% if (user.role === 'admin') { %>
+    <button
+      class="btn btn-primary px-4"
+      data-bs-toggle="modal"
+      data-bs-target="#addModal"
+    >
+      + Add New Record
+    </button>
+    <% } %>
+  </div>
+
+  <div class="card shadow-sm border-0 mb-5">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4">Student ID</th>
+          <th>Full Name</th>
+          <th>Subject</th>
+          <th>Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!students || students.length === 0) { %>
+        <tr>
+          <td colspan="5" class="text-center py-5 text-muted">
+            No records found.
+          </td>
+        </tr>
+        <% } else { %> <% students.forEach(function(st) { %>
+        <tr>
+          <td class="ps-4 fw-bold text-primary"><%= st.student_code %></td>
+          <td><%= st.fullname %></td>
+          <td><%= st.subject %></td>
+          <td>
+            <% if (st.score >= 5) { %>
+            <span class="badge bg-success"><%= st.score %></span>
+            <% } else { %>
+            <span class="badge bg-secondary"><%= st.score %></span>
+            <% } %>
+          </td>
+          <td><small class="text-muted">Archived</small></td>
+        </tr>
+        <% }); %> <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="my-5 opacity-25" />
+
+  <div class="row">
+    <div class="col-12 mb-3">
+      <h5 class="fw-bold text-secondary">
+        <% if (user.role === 'admin') { %> Student Directory Lookup <% } else {
+        %> Subject Filter Tools <% } %>
+      </h5>
+      <p class="small text-muted">
+        Use the search tools below to find records.
+      </p>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card h-100 shadow-sm border-0 bg-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <label class="fw-bold small text-secondary"
+              >Legacy Search (Vulnerable)</label
+            >
+            <span class="badge bg-warning text-dark">DEPRECATED</span>
+          </div>
+          <form action="/search/v1" method="POST">
+            <div class="input-group">
+              <input
+                type="text"
+                name="keyword"
+                class="form-control"
+                placeholder="Enter keyword..."
+              />
+              <button class="btn btn-secondary" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card h-100 shadow-sm border-0 bg-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <label class="fw-bold small text-primary"
+              >Core v2.0 Search (Secure)</label
+            >
+            <span class="badge bg-success">STABLE</span>
+          </div>
+          <form action="/search/v2" method="POST">
+            <div class="input-group">
+              <input
+                type="text"
+                name="keyword"
+                class="form-control"
+                placeholder="Enter keyword..."
+              />
+              <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (results) { %>
+  <div class="mt-4 p-4 bg-white rounded shadow-sm border">
+    <div class="d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold m-0 text-dark">Results Found</h6>
+      </div>
+      <div class="alert alert-light border font-monospace small text-muted">
+        <strong>Query Executed:</strong><br />
+        <%= debug %>
+      </div>
+    </div>
+
+    <% if (results.length > 0) { %>
+    <table class="table table-bordered mt-2 mb-0">
+      <thead class="table-secondary">
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Subject</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% results.forEach(function(row) { %>
+        <tr>
+          <td><%= row.student_code %></td>
+          <td><%= row.fullname %></td>
+          <td><%= row.subject %></td>
+          <td><%= row.score %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <p class="text-center text-muted m-0 mt-3 py-3">
+      No matching records found.
+    </p>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Create Student Record</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form action="/student/add" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Student ID</label>
+            <input
+              type="text"
+              name="code"
+              class="form-control"
+              placeholder="245600xx"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Full Name</label>
+            <input type="text" name="fullname" class="form-control" required />
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label class="form-label small fw-bold">Subject</label>
+              <input type="text" name="subject" class="form-control" required />
+            </div>
+            <div class="col-6 mb-3">
+              <label class="form-label small fw-bold">Score</label>
+              <input
+                type="number"
+                step="0.1"
+                name="score"
+                class="form-control"
+                required
+              />
+            </div>
+          </div>
+          <div class="alert alert-light border small text-muted">
+            Login account auto-generated (Default Pass: 123456)
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary px-4">
+            Save Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
